@@ -1,0 +1,17 @@
+# Build
+/build*/
+build/
+*.user
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# Données locales (mode portable) — ne jamais versionner
+/games.json
+/settings.json
+
+# Divers
+.DS_Store
+*.swp
+windofy-preview.png
