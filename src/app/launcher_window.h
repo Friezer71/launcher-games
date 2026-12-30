@@ -137,7 +137,8 @@ private:
     QGridLayout* gridLayout_ = nullptr;
     QMap<QString, CardWidgets> cardWidgets_;
 
-    // Panneau droit
+    // Panneau droit (masqué par défaut : interface épurée)
+    QWidget* rightPanel_ = nullptr;
     QLabel* defaultFolderLabel_ = nullptr;
     QLabel* secondaryFolderLabel_ = nullptr;
     QListWidget* recentList_ = nullptr;

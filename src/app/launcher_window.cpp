@@ -315,7 +315,9 @@ void LauncherWindow::buildUi()
     centerLayout->addWidget(buildGridArea(), 1);
     root->addWidget(centerColumn, 1);
 
-    root->addWidget(buildRightPanel());
+    rightPanel_ = buildRightPanel();
+    rightPanel_->setVisible(false); // Épuré par défaut (bouton ☰ en haut)
+    root->addWidget(rightPanel_);
     setCentralWidget(central);
     buildStatusBar();
 }
@@ -339,10 +341,7 @@ QWidget* LauncherWindow::buildSidebar()
     logoTexts->setSpacing(0);
     auto* logoTitle = new QLabel(QStringLiteral("NEXUS LOCAL"), sidebar);
     logoTitle->setObjectName(QStringLiteral("LogoTitle"));
-    auto* logoSubtitle = new QLabel(tr("Bibliothèque 100 % locale"), sidebar);
-    logoSubtitle->setObjectName(QStringLiteral("MutedLabel"));
     logoTexts->addWidget(logoTitle);
-    logoTexts->addWidget(logoSubtitle);
     logoRow->addLayout(logoTexts, 1);
     layout->addLayout(logoRow);
 
@@ -424,7 +423,7 @@ QWidget* LauncherWindow::buildTopBar()
 
     searchEdit_ = new QLineEdit(bar);
     searchEdit_->setObjectName(QStringLiteral("SearchEdit"));
-    searchEdit_->setPlaceholderText(tr("Rechercher un jeu local ou exécutable..."));
+    searchEdit_->setPlaceholderText(tr("Rechercher un jeu..."));
     searchEdit_->setClearButtonEnabled(true);
     searchEdit_->setMinimumHeight(38);
     connect(searchEdit_, &QLineEdit::textChanged, this, [this](const QString& text) {
@@ -439,11 +438,25 @@ QWidget* LauncherWindow::buildTopBar()
     connect(addButton, &QPushButton::clicked, this, [this]() { showAddDialog(); });
     layout->addWidget(addButton);
 
-    auto* scanButton = new QPushButton(tr("Scanner un dossier"), bar);
+    auto* scanButton = new QPushButton(tr("Scanner"), bar);
+    scanButton->setToolTip(tr("Scanner un dossier à la recherche d'exécutables"));
     scanButton->setObjectName(QStringLiteral("SecondaryButton"));
     scanButton->setMinimumHeight(38);
     connect(scanButton, &QPushButton::clicked, this, [this]() { showScanDialog(); });
     layout->addWidget(scanButton);
+
+    auto* panelButton = new QToolButton(bar);
+    panelButton->setObjectName(QStringLiteral("IconButton"));
+    panelButton->setText(QStringLiteral("☰"));
+    panelButton->setToolTip(tr("Afficher / masquer le panneau latéral"));
+    panelButton->setFixedSize(38, 38);
+    panelButton->setCursor(Qt::PointingHandCursor);
+    connect(panelButton, &QToolButton::clicked, this, [this]() {
+        if (rightPanel_ != nullptr) {
+            rightPanel_->setVisible(!rightPanel_->isVisible());
+        }
+    });
+    layout->addWidget(panelButton);
 
     auto* settingsButton = new QToolButton(bar);
     settingsButton->setObjectName(QStringLiteral("IconButton"));
@@ -478,16 +491,13 @@ QWidget* LauncherWindow::buildHero()
     heroTitle_ = new QLabel(hero);
     heroTitle_->setObjectName(QStringLiteral("HeroTitle"));
     titleRow->addWidget(heroTitle_, 1);
-    auto* localBadge = new QLabel(tr("JEU LOCAL"), hero);
-    localBadge->setObjectName(QStringLiteral("HeroBadgeLocal"));
-    titleRow->addWidget(localBadge);
     heroBadgeExe_ = new QLabel(hero);
     titleRow->addWidget(heroBadgeExe_);
     info->addLayout(titleRow);
 
     heroExeLabel_ = new QLabel(hero);
     heroExeLabel_->setObjectName(QStringLiteral("HeroInfo"));
-    heroExeLabel_->setWordWrap(true);
+    heroExeLabel_->setWordWrap(false);
     heroExeLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
     info->addWidget(heroExeLabel_);
 
@@ -829,14 +839,14 @@ void LauncherWindow::rebuildGrid()
 
         // Jaquette + badge d'état en surimpression.
         auto* coverBox = new QWidget(card);
-        coverBox->setFixedHeight(104);
+        coverBox->setFixedHeight(128);
         auto* coverGrid = new QGridLayout(coverBox);
         coverGrid->setContentsMargins(0, 0, 0, 0);
         coverGrid->setSpacing(0);
         auto* coverLabel = new QLabel(coverBox);
         coverLabel->setAlignment(Qt::AlignCenter);
-        const QPixmap normalCover = coverPixmap(game, 224, 100);
-        const QPixmap zoomCover = coverPixmap(game, 224, 100, true);
+        const QPixmap normalCover = coverPixmap(game, 330, 124);
+        const QPixmap zoomCover = coverPixmap(game, 330, 124, true);
         coverLabel->setPixmap(normalCover);
         coverGrid->addWidget(coverLabel, 0, 0, Qt::AlignCenter);
         auto* badge = new QLabel(coverBox);
@@ -854,11 +864,6 @@ void LauncherWindow::rebuildGrid()
         auto* nameLabel = new QLabel(game.name, card);
         nameLabel->setObjectName(QStringLiteral("CardTitle"));
         cardLayout->addWidget(nameLabel);
-
-        auto* exeLabel = new QLabel(QFileInfo(game.executablePath).fileName(), card);
-        exeLabel->setObjectName(QStringLiteral("CardSub"));
-        exeLabel->setToolTip(game.executablePath);
-        cardLayout->addWidget(exeLabel);
 
         QString info = game.category.isEmpty() ? tr("Sans catégorie") : game.category;
         if (game.playTimeSeconds > 0) {
@@ -962,9 +967,8 @@ void LauncherWindow::refreshHero()
         heroTitle_->setText(tr("Aucun jeu sélectionné"));
         heroBadgeExe_->setText(QString());
         heroBadgeExe_->setStyleSheet(QString());
-        heroExeLabel_->setText(tr("Ajoutez votre premier jeu local avec « + AJOUTER UN JEU » "
-                                  "ou scannez un dossier pour détecter vos exécutables."));
-        heroArgsLabel_->setText(tr("100 % local : aucune boutique, aucun compte, aucun serveur."));
+        heroExeLabel_->setText(tr("Ajoutez votre premier jeu local pour commencer."));
+        heroArgsLabel_->setVisible(false);
         heroMetaLabel_->setText(QString());
         heroStatusLabel_->setText(tr("Votre bibliothèque est vide pour le moment."));
         heroLaunchButton_->setEnabled(false);
@@ -996,20 +1000,18 @@ void LauncherWindow::refreshHero()
             : QStringLiteral("background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626;"
                              "border-radius:8px;padding:2px 8px;font-size:10px;font-weight:700;"));
 
-    heroExeLabel_->setText(tr("Exécutable : %1").arg(game->executablePath));
+    heroExeLabel_->setText(QFontMetrics(heroExeLabel_->font())
+                               .elidedText(game->executablePath, Qt::ElideMiddle, 640));
     heroExeLabel_->setToolTip(game->executablePath);
-    heroArgsLabel_->setText(tr("Arguments : %1")
-                                .arg(game->arguments.isEmpty() ? tr("(aucun)") : game->arguments));
+    heroArgsLabel_->setText(tr("Arguments : %1").arg(game->arguments));
+    heroArgsLabel_->setVisible(!game->arguments.isEmpty());
 
-    QString meta = tr("Temps de jeu : %1      Dernier lancement : %2\nCatégorie : %3")
+    QString meta = tr("%1 joués • lancé %2 • %3")
                        .arg(formatDuration(game->playTimeSeconds),
-                            formatDateTime(game->lastPlayed),
-                            game->category.isEmpty() ? tr("—") : game->category);
+                            formatTimeAgo(game->lastPlayed),
+                            game->category.isEmpty() ? tr("Sans catégorie") : game->category);
     if (!game->tags.isEmpty()) {
-        meta += QStringLiteral("      Tags : ") + game->tags.join(QStringLiteral(", "));
-    }
-    if (!game->workingDir.isEmpty()) {
-        meta += QStringLiteral("\nDossier de travail : ") + game->workingDir;
+        meta += QStringLiteral(" • ") + game->tags.join(QStringLiteral(", "));
     }
     heroMetaLabel_->setText(meta);
 
@@ -1026,19 +1028,21 @@ void LauncherWindow::refreshStats()
     const LibraryStats stats =
         computeStats(store_.games(), QFileInfo(store_.filePath()).absolutePath());
 
-    statGamesLabel_->setText(
-        tr("%1 jeux installés\n%2 favori(s) • %3 d'exécutables")
+    // Une seule ligne visible ; le détail complet est dans l'infobulle.
+    statGamesLabel_->setText(tr("%1 jeux • %2 joués")
+                                 .arg(stats.gameCount)
+                                 .arg(formatDuration(stats.totalPlayTimeSeconds)));
+    statGamesLabel_->setToolTip(
+        tr("%1 jeux installés (%2 favoris)\nTemps total joué : %3\nDisque : %4 libre / %5\n"
+           "Exécutables connus : %6")
             .arg(stats.gameCount)
             .arg(stats.favoriteCount)
+            .arg(formatDuration(stats.totalPlayTimeSeconds))
+            .arg(formatBytes(stats.diskFreeBytes))
+            .arg(formatBytes(stats.diskTotalBytes))
             .arg(formatBytes(stats.knownExecutablesBytes)));
-    statTimeLabel_->setText(tr("Temps total joué : %1").arg(formatDuration(stats.totalPlayTimeSeconds)));
-    if (stats.diskTotalBytes > 0) {
-        statDiskLabel_->setText(
-            tr("Disque : %1 libre / %2")
-                .arg(formatBytes(stats.diskFreeBytes), formatBytes(stats.diskTotalBytes)));
-    } else {
-        statDiskLabel_->setText(tr("Disque : non disponible"));
-    }
+    statTimeLabel_->setVisible(false);
+    statDiskLabel_->setVisible(false);
 }
 
 void LauncherWindow::refreshRecent()
