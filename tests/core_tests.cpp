@@ -159,10 +159,29 @@ void testScanner(const QString& baseDir)
     const QString root = QDir(baseDir).filePath(QStringLiteral("scanroot"));
     writeFile(QDir(root).filePath(QStringLiteral("game1/run.exe")), "x", true);
     writeFile(QDir(root).filePath(QStringLiteral("game1/readme.txt")), "x", false);
-    writeFile(QDir(root).filePath(QStringLiteral("tool.sh")), "x", true);
-    writeFile(QDir(root).filePath(QStringLiteral("noexec.sh")), "x", false);
     writeFile(QDir(root).filePath(QStringLiteral("sub/deep/game2")), "x", true);
     writeFile(QDir(root).filePath(QStringLiteral(".git/hidden.exe")), "x", true);
+
+#if defined(Q_OS_WIN)
+    // Sous Windows, l'exécutabilité se déduit de l'extension (.exe/.bat/.cmd/.com)
+    // et non d'un bit exécutable : on teste les options de la plateforme.
+    writeFile(QDir(root).filePath(QStringLiteral("tool.cmd")), "x", true);
+    writeFile(QDir(root).filePath(QStringLiteral("noexec.sh")), "x", false);
+    writeFile(QDir(root).filePath(QStringLiteral("sub/deep/game2.exe")), "x", true);
+
+    ScanOptions options = platformScanOptions(true);
+    check(scanFolder(root, options).size() == 3,
+          "recursive scan finds exe/cmd (skips .git, non-executables)");
+
+    options.recursive = false;
+    check(scanFolder(root, options).size() == 1, "flat scan only finds root tool.cmd");
+
+    options.recursive = true;
+    options.maxResults = 2;
+    check(scanFolder(root, options).size() == 2, "maxResults cap respected");
+#else
+    writeFile(QDir(root).filePath(QStringLiteral("tool.sh")), "x", true);
+    writeFile(QDir(root).filePath(QStringLiteral("noexec.sh")), "x", false);
 
     ScanOptions options;
     options.extensions = {QStringLiteral(".exe"), QStringLiteral(".sh")};
@@ -181,6 +200,7 @@ void testScanner(const QString& baseDir)
     options.recursive = true;
     options.maxResults = 2;
     check(scanFolder(root, options).size() == 2, "maxResults cap respected");
+#endif
 
     check(scanFolder(QDir(baseDir).filePath(QStringLiteral("missing-dir")), options).isEmpty(),
           "scan of missing dir is empty");

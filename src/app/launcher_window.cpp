@@ -82,7 +82,7 @@ QString initialsOf(const QString& name)
 // dégradé déterministe (d'après le nom) + initiales. Aucun réseau.
 QPixmap generatedCover(const GameEntry& game, int width, int height)
 {
-    const uint hash = qHash(game.name + game.executablePath);
+    const size_t hash = qHash(game.name + game.executablePath);
     const int hue = static_cast<int>(hash % 360);
     QPixmap pixmap(width, height);
     QPainter painter(&pixmap);
