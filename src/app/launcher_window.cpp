@@ -16,6 +16,7 @@
 #include <QFileInfo>
 #include <QFontMetrics>
 #include <QFrame>
+#include <QGraphicsOpacityEffect>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
@@ -24,7 +25,10 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmap>
+#include <QPixmapCache>
 #include <QProcess>
+#include <QProgressBar>
+#include <QPropertyAnimation>
 #include <QScrollArea>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -113,15 +117,72 @@ QPixmap generatedCover(const GameEntry& game, int width, int height)
     return pixmap;
 }
 
-QPixmap coverPixmap(const GameEntry& game, int width, int height)
+// Image source (non arrondie) : vraie jaquette recadrée, sinon générée.
+QPixmap rawCoverPixmap(const GameEntry& game, int width, int height)
 {
     if (!game.coverPath.isEmpty()) {
         QPixmap cover(game.coverPath);
         if (!cover.isNull()) {
-            return roundedPixmap(cover, width, height);
+            QPixmap scaled = cover.scaled(width, height, Qt::KeepAspectRatioByExpanding,
+                                          Qt::SmoothTransformation);
+            const int x = qMax(0, (scaled.width() - width) / 2);
+            const int y = qMax(0, (scaled.height() - height) / 2);
+            return scaled.copy(x, y, width, height);
         }
     }
     return generatedCover(game, width, height);
+}
+
+// Jaquette arrondie, mise en cache (QPixmapCache) : les reconstructions de
+// grille (recherche, filtres) ne re-décodent plus les images à chaque fois.
+// Variante « zoom » pour le survol : même sortie, source 14 % plus grande
+// recadrée au centre — zoom optique sans aucun timer ni rendu continu.
+QPixmap coverPixmap(const GameEntry& game, int width, int height, bool zoomed = false)
+{
+    const int effectiveWidth = zoomed ? qRound(width * 1.14) : width;
+    const int effectiveHeight = zoomed ? qRound(height * 1.14) : height;
+
+    const QFileInfo coverInfo(game.coverPath);
+    const QString identity = game.coverPath.isEmpty()
+        ? game.name + QLatin1Char('|') + game.executablePath
+        : game.coverPath;
+    const QString key = QStringLiteral("nexus-cover|%1|%2|%3x%4|%5")
+                            .arg(identity)
+                            .arg(coverInfo.lastModified().toMSecsSinceEpoch())
+                            .arg(effectiveWidth)
+                            .arg(effectiveHeight)
+                            .arg(zoomed ? 1 : 0);
+
+    QPixmap cached;
+    if (QPixmapCache::find(key, &cached)) {
+        return cached;
+    }
+
+    QPixmap result = roundedPixmap(rawCoverPixmap(game, effectiveWidth, effectiveHeight),
+                                   width, height);
+    QPixmapCache::insert(key, result);
+    return result;
+}
+
+// Fondu ponctuel d'un widget (apparition de carte, changement de sélection,
+// démarrage). L'effet est retiré à la fin : au repos, aucun coût permanent.
+void animateOpacity(QWidget* widget, double fromOpacity, int durationMs)
+{
+    if (widget == nullptr) {
+        return;
+    }
+    auto* effect = new QGraphicsOpacityEffect(widget);
+    effect->setOpacity(fromOpacity);
+    widget->setGraphicsEffect(effect);
+
+    auto* animation = new QPropertyAnimation(effect, "opacity", widget);
+    animation->setDuration(durationMs);
+    animation->setStartValue(fromOpacity);
+    animation->setEndValue(1.0);
+    // setGraphicsEffect(nullptr) détruit l'effet : ne pas y toucher ensuite.
+    QObject::connect(animation, &QPropertyAnimation::finished, effect,
+                     [widget]() { widget->setGraphicsEffect(nullptr); });
+    animation->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
 const char* badgeStyleSheet(bool running)
@@ -224,6 +285,9 @@ LauncherWindow::LauncherWindow(QString gamesPath, QString settingsPath, QWidget*
 
     buildUi();
     rebuildAll();
+
+    // Court fondu d'ouverture (260 ms, une seule fois au démarrage).
+    animateOpacity(centralWidget(), 0.0, 260);
 
     connect(&uiTimer_, &QTimer::timeout, this, [this]() { refreshDynamicStates(); });
     uiTimer_.start(1000);
@@ -573,7 +637,7 @@ QWidget* LauncherWindow::buildRightPanel()
 
     recentList_ = new QListWidget(this);
     recentList_->setObjectName(QStringLiteral("RecentList"));
-    recentList_->setFixedHeight(228);
+    recentList_->setFixedHeight(252);
     connect(recentList_, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
         const QString id = item->data(Qt::UserRole).toString();
         if (!id.isEmpty()) {
@@ -639,6 +703,17 @@ void LauncherWindow::buildStatusBar()
     statusGamesLabel_ = new QLabel(this);
     statusGamesLabel_->setObjectName(QStringLiteral("StatusGames"));
     bar->addWidget(statusGamesLabel_, 1);
+
+    // Progression indéterminée : visible (et animée par Qt) uniquement
+    // quand un jeu tourne ; entièrement inactive le reste du temps.
+    busyBar_ = new QProgressBar(this);
+    busyBar_->setObjectName(QStringLiteral("BusyBar"));
+    busyBar_->setRange(0, 0);
+    busyBar_->setFixedWidth(110);
+    busyBar_->setFixedHeight(14);
+    busyBar_->setTextVisible(false);
+    busyBar_->setVisible(false);
+    bar->addPermanentWidget(busyBar_);
     statusRunningLabel_ = new QLabel(this);
     statusRunningLabel_->setObjectName(QStringLiteral("StatusRunning"));
     bar->addPermanentWidget(statusRunningLabel_);
@@ -735,6 +810,7 @@ void LauncherWindow::rebuildGrid()
     const QVector<const GameEntry*> games = visibleGames();
     int row = 0;
     int column = 0;
+    int cardIndex = 0;
 
     for (const GameEntry* gamePtr : games) {
         const GameEntry& game = *gamePtr;
@@ -759,7 +835,9 @@ void LauncherWindow::rebuildGrid()
         coverGrid->setSpacing(0);
         auto* coverLabel = new QLabel(coverBox);
         coverLabel->setAlignment(Qt::AlignCenter);
-        coverLabel->setPixmap(coverPixmap(game, 224, 100));
+        const QPixmap normalCover = coverPixmap(game, 224, 100);
+        const QPixmap zoomCover = coverPixmap(game, 224, 100, true);
+        coverLabel->setPixmap(normalCover);
         coverGrid->addWidget(coverLabel, 0, 0, Qt::AlignCenter);
         auto* badge = new QLabel(coverBox);
         badge->setObjectName(QStringLiteral("CardBadge"));
@@ -810,9 +888,32 @@ void LauncherWindow::rebuildGrid()
         installCardEventFilter(card, this);
         gridLayout_->addWidget(card, row, column);
 
+        // Apparition en fondu cascade (12 cartes max, hors recherche où la
+        // grille est reconstruite à chaque frappe). Effet retiré à la fin.
+        if (searchText_.isEmpty() && cardIndex < 12) {
+            auto* effect = new QGraphicsOpacityEffect(card);
+            effect->setOpacity(0.0);
+            card->setGraphicsEffect(effect);
+            auto* animation = new QPropertyAnimation(effect, "opacity", card);
+            animation->setDuration(180);
+            animation->setStartValue(0.0);
+            animation->setEndValue(1.0);
+            // setGraphicsEffect(nullptr) détruit l'effet : ne pas y toucher ensuite.
+            QObject::connect(animation, &QPropertyAnimation::finished, effect,
+                             [card]() { card->setGraphicsEffect(nullptr); });
+            const int delayMs = cardIndex * 28;
+            QTimer::singleShot(delayMs, card, [animation]() {
+                animation->start(QAbstractAnimation::DeleteWhenStopped);
+            });
+        }
+        ++cardIndex;
+
         CardWidgets widgets;
         widgets.badge = badge;
         widgets.launchButton = launchButton;
+        widgets.coverLabel = coverLabel;
+        widgets.normalCover = normalCover;
+        widgets.zoomCover = zoomCover;
         cardWidgets_.insert(id, widgets);
 
         ++column;
@@ -855,6 +956,8 @@ void LauncherWindow::refreshHero()
     const GameEntry* game = store_.findById(selectedId_);
     if (game == nullptr) {
         heroCover_->setPixmap(QPixmap());
+        heroAnimatedForId_.clear();
+        heroCoverZoomed_ = false;
         heroCover_->setText(tr("Aucun jeu"));
         heroTitle_->setText(tr("Aucun jeu sélectionné"));
         heroBadgeExe_->setText(QString());
@@ -872,7 +975,16 @@ void LauncherWindow::refreshHero()
     }
 
     heroCover_->setText(QString());
-    heroCover_->setPixmap(coverPixmap(*game, 252, 158));
+    heroNormalCover_ = coverPixmap(*game, 252, 158);
+    heroZoomCover_ = coverPixmap(*game, 252, 158, true);
+    heroCoverZoomed_ = false;
+    heroCover_->setPixmap(heroNormalCover_);
+    if (heroAnimatedForId_ != game->id) {
+        // Nouveau jeu sélectionné : court fondu de la jaquette (220 ms),
+        // rien de tout cela n'est rejoué si la sélection ne change pas.
+        heroAnimatedForId_ = game->id;
+        animateOpacity(heroCover_, 0.35, 220);
+    }
     heroTitle_->setText(game->name);
 
     const bool exeFound = game->isExecutableFound();
@@ -997,6 +1109,9 @@ void LauncherWindow::refreshStatusBar()
     statusGamesLabel_->setText(tr("●  %1 jeu(x) répertorié(s)").arg(store_.count()));
 
     const QVector<RunningProcess> running = launcher_.runningProcesses();
+    if (busyBar_ != nullptr) {
+        busyBar_->setVisible(!running.isEmpty());
+    }
     if (running.isEmpty()) {
         statusRunningLabel_->setText(tr("Aucun jeu en cours"));
     } else {
@@ -1289,6 +1404,41 @@ bool LauncherWindow::saveSettings()
 
 bool LauncherWindow::eventFilter(QObject* watched, QEvent* event)
 {
+    // Survol : zoom optique de la jaquette (échange de pixmap en cache,
+    // aucun timer — le coût est nul hors du passage de la souris).
+    if (event->type() == QEvent::HoverEnter || event->type() == QEvent::HoverLeave) {
+        const bool entering = event->type() == QEvent::HoverEnter;
+        if (watched == heroCover_) {
+            if (entering && !heroCoverZoomed_ && !heroZoomCover_.isNull()) {
+                heroCover_->setPixmap(heroZoomCover_);
+                heroCoverZoomed_ = true;
+            } else if (!entering && heroCoverZoomed_) {
+                heroCover_->setPixmap(heroNormalCover_);
+                heroCoverZoomed_ = false;
+            }
+            return false;
+        }
+        QObject* current = watched;
+        while (current != nullptr) {
+            const QString gameId = current->property("gameId").toString();
+            if (!gameId.isEmpty()) {
+                auto it = cardWidgets_.find(gameId);
+                if (it != cardWidgets_.end() && it->coverLabel != nullptr) {
+                    if (entering && !it->coverZoomed && !it->zoomCover.isNull()) {
+                        it->coverLabel->setPixmap(it->zoomCover);
+                        it->coverZoomed = true;
+                    } else if (!entering && it->coverZoomed) {
+                        it->coverLabel->setPixmap(it->normalCover);
+                        it->coverZoomed = false;
+                    }
+                }
+                break;
+            }
+            current = current->parent();
+        }
+        return false;
+    }
+
     if (event->type() == QEvent::MouseButtonPress
         || event->type() == QEvent::MouseButtonDblClick) {
         auto* mouseEvent = static_cast<QMouseEvent*>(event);

@@ -161,6 +161,26 @@ les statistiques, les formats d'affichage et un vrai lancement de processus
 - **Paramètres** (⚙ ou « Paramètres système ») : dossiers locaux, scan récursif,
   dossier de données.
 
+### Animations et consommation de ressources
+
+L'interface est animée **uniquement sur événement**, pour rester quasi
+inactive au repos :
+
+- fondu en cascade des cartes à l'ouverture d'une vue (12 cartes max,
+  180 ms, coupé pendant la frappe de recherche) ;
+- zoom optique de la jaquette au survol (échange de pixmaps en cache,
+  aucun timer) ;
+- court fondu de la jaquette du héros à chaque changement de sélection,
+  fondu d'ouverture au démarrage ;
+- barre de progression indéterminée dans la barre de statut, visible
+  uniquement quand un jeu tourne.
+
+Au repos, le seul réveil périodique est le timer **1 Hz** qui rafraîchit
+les badges d'état des processus. Les effets d'animation sont retirés dès
+la fin (aucun `QGraphicsEffect` permanent, aucun rendu continu), et les
+jaquettes sont mises en cache (`QPixmapCache`) pour ne pas être
+re-décodées à chaque reconstruction de la grille.
+
 ### Où vivent les données ?
 
 | OS | Emplacement par défaut |

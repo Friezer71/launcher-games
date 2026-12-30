@@ -271,15 +271,19 @@ QPushButton#ChipButton:checked {
 
 /* --- Grille de jeux -------------------------------------------------------- */
 #GameCard {
-    background-color: #101a30;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #121e36, stop:1 #0c1526);
     border: 1px solid #1e293b;
     border-radius: 14px;
 }
 
 #GameCard:hover {
     border: 1px solid #155e75;
-    background-color: #13203c;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #16294a, stop:1 #0e1b33);
 }
+
+#GameCard:hover #CardTitle { color: #a5f3fc; }
 
 #GameCard[selected="true"] {
     border: 2px solid #22d3ee;
@@ -390,6 +394,18 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 }
 
 #StatusRunning { color: #22d3ee; font-weight: 700; }
+
+QProgressBar#BusyBar {
+    background-color: #0a1120;
+    border: 1px solid #155e75;
+    border-radius: 7px;
+}
+
+QProgressBar#BusyBar::chunk {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #22d3ee, stop:1 #2563eb);
+    border-radius: 6px;
+}
 
 QComboBox {
     background-color: #0a1120;

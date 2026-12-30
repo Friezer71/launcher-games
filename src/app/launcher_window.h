@@ -13,11 +13,13 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMap>
+#include <QPixmap>
 #include <QPushButton>
 #include <QTimer>
 #include <QToolButton>
 #include <QVector>
 
+class QProgressBar;
 class QScrollArea;
 
 namespace nexus {
@@ -53,6 +55,10 @@ private:
     struct CardWidgets {
         QLabel* badge = nullptr;
         QPushButton* launchButton = nullptr;
+        QLabel* coverLabel = nullptr;
+        QPixmap normalCover;
+        QPixmap zoomCover;
+        bool coverZoomed = false; // Jaquette zoomée au survol (swap sans timer)
     };
 
     // Construction de l'interface
@@ -138,7 +144,14 @@ private:
 
     // Barre de statut
     QLabel* statusGamesLabel_ = nullptr;
+    QProgressBar* busyBar_ = nullptr; // Visible uniquement quand un jeu tourne
     QLabel* statusRunningLabel_ = nullptr;
+
+    // Animations ponctuelles (aucun rendu continu au repos)
+    QString heroAnimatedForId_;
+    QPixmap heroNormalCover_;
+    QPixmap heroZoomCover_;
+    bool heroCoverZoomed_ = false;
 
     QTimer uiTimer_;
 };
