@@ -1,4 +1,4 @@
-// Tests du cœur de NEXUS LOCAL (sans interface graphique).
+// Tests du cœur de Windofy (sans interface graphique).
 // Petite harnais maison : aucun Q_OBJECT ni moc requis.
 // Code de sortie != 0 si au moins un test échoue.
 
@@ -22,7 +22,7 @@
 
 #include <iostream>
 
-using namespace nexus;
+using namespace windofy;
 
 namespace {
 

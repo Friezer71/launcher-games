@@ -2,7 +2,7 @@
 
 #include <QLocale>
 
-namespace nexus {
+namespace windofy {
 
 QString formatDuration(qint64 totalSeconds)
 {
@@ -70,4 +70,4 @@ QString formatTimeAgo(const QDateTime& dateTime)
     return QStringLiteral("il y a %1 j").arg(qMax<qint64>(1, seconds / 86400));
 }
 
-} // namespace nexus
+} // namespace windofy

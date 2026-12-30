@@ -5,7 +5,7 @@
 #include <QJsonObject>
 #include <QSaveFile>
 
-namespace nexus {
+namespace windofy {
 
 AppSettings AppSettings::load(const QString& filePath)
 {
@@ -53,4 +53,4 @@ bool AppSettings::save(const QString& filePath, QString* errorMessage) const
     return true;
 }
 
-} // namespace nexus
+} // namespace windofy

@@ -8,7 +8,7 @@
 #include <QString>
 #include <QVector>
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
 // Persistance de la bibliothèque dans un fichier JSON local (games.json).
@@ -63,4 +63,4 @@ private:
     QVector<GameEntry> games_;
 };
 
-} // namespace nexus
+} // namespace windofy

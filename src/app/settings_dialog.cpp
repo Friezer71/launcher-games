@@ -11,7 +11,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-namespace nexus {
+namespace windofy {
 
 namespace {
 
@@ -33,7 +33,7 @@ SettingsDialog::SettingsDialog(const AppSettings& current, const QString& dataDi
     : QDialog(parent)
     , original_(current)
 {
-    setWindowTitle(tr("Paramètres système — NEXUS LOCAL"));
+    setWindowTitle(tr("Paramètres système — Windofy"));
     setModal(true);
     setMinimumWidth(580);
 
@@ -127,4 +127,4 @@ void SettingsDialog::pickFolder(QLineEdit* edit, const QString& title)
     }
 }
 
-} // namespace nexus
+} // namespace windofy

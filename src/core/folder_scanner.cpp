@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace nexus {
+namespace windofy {
 
 QStringList platformExecutableExtensions()
 {
@@ -171,4 +171,4 @@ QVector<DiscoveredGame> scanFolder(const QString& rootPath, const ScanOptions& o
     return results;
 }
 
-} // namespace nexus
+} // namespace windofy

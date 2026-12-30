@@ -6,7 +6,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-namespace nexus {
+namespace windofy {
 
 ScanDialog::ScanDialog(QVector<DiscoveredGame> discovered, QWidget* parent)
     : QDialog(parent)
@@ -90,4 +90,4 @@ void ScanDialog::updateCountLabel()
             .arg(selectedGames().size(), discovered_.size()));
 }
 
-} // namespace nexus
+} // namespace windofy

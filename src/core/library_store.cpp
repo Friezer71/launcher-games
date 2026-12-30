@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace nexus {
+namespace windofy {
 
 namespace {
 bool samePath(const QString& a, const QString& b)
@@ -214,4 +214,4 @@ QStringList LibraryStore::allTags() const
     return result;
 }
 
-} // namespace nexus
+} // namespace windofy

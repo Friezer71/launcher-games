@@ -11,7 +11,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-namespace nexus {
+namespace windofy {
 
 namespace {
 
@@ -248,4 +248,4 @@ GameEntry GameDialog::resultEntry() const
     return entry;
 }
 
-} // namespace nexus
+} // namespace windofy

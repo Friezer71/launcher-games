@@ -37,7 +37,7 @@
 
 #include <algorithm>
 
-namespace nexus {
+namespace windofy {
 
 namespace {
 
@@ -146,7 +146,7 @@ QPixmap coverPixmap(const GameEntry& game, int width, int height, bool zoomed = 
     const QString identity = game.coverPath.isEmpty()
         ? game.name + QLatin1Char('|') + game.executablePath
         : game.coverPath;
-    const QString key = QStringLiteral("nexus-cover|%1|%2|%3x%4|%5")
+    const QString key = QStringLiteral("windofy-cover|%1|%2|%3x%4|%5")
                             .arg(identity)
                             .arg(coverInfo.lastModified().toMSecsSinceEpoch())
                             .arg(effectiveWidth)
@@ -254,7 +254,7 @@ LauncherWindow::LauncherWindow(QString gamesPath, QString settingsPath, QWidget*
     , store_(std::move(gamesPath))
     , settingsPath_(std::move(settingsPath))
 {
-    setWindowTitle(tr("NEXUS LOCAL — Bibliothèque locale"));
+    setWindowTitle(tr("Windofy — Bibliothèque locale"));
     setMinimumSize(1150, 680);
     resize(1520, 920);
 
@@ -332,14 +332,14 @@ QWidget* LauncherWindow::buildSidebar()
     layout->setSpacing(8);
 
     auto* logoRow = new QHBoxLayout();
-    auto* logoMark = new QLabel(QStringLiteral("N"), sidebar);
+    auto* logoMark = new QLabel(QStringLiteral("W"), sidebar);
     logoMark->setObjectName(QStringLiteral("LogoMark"));
     logoMark->setFixedSize(38, 38);
     logoMark->setAlignment(Qt::AlignCenter);
     logoRow->addWidget(logoMark);
     auto* logoTexts = new QVBoxLayout();
     logoTexts->setSpacing(0);
-    auto* logoTitle = new QLabel(QStringLiteral("NEXUS LOCAL"), sidebar);
+    auto* logoTitle = new QLabel(QStringLiteral("Windofy"), sidebar);
     logoTitle->setObjectName(QStringLiteral("LogoTitle"));
     logoTexts->addWidget(logoTitle);
     logoRow->addLayout(logoTexts, 1);
@@ -1508,4 +1508,4 @@ bool LauncherWindow::eventFilter(QObject* watched, QEvent* event)
     return QMainWindow::eventFilter(watched, event);
 }
 
-} // namespace nexus
+} // namespace windofy

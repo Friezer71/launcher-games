@@ -2,13 +2,13 @@
 
 #include <QString>
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
 // Résolution du dossier de données local (games.json + settings.json).
 //
 // Priorité :
-//   1. Variable d'environnement NEXUS_LOCAL_DATA_DIR (tests, usage avancé)
+//   1. Variable d'environnement WINDOFY_DATA_DIR (tests, usage avancé)
 //   2. Mode portable : dossier de l'exécutable, si games.json y existe déjà
 //      (ou si aucun dossier applicatif n'est disponible)
 //   3. QStandardPaths::AppDataLocation (dossier applicatif par plateforme)
@@ -19,4 +19,4 @@ QString dataDirectory();
 QString gamesJsonPath();
 QString settingsJsonPath();
 
-} // namespace nexus
+} // namespace windofy

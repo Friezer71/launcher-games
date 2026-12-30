@@ -5,7 +5,7 @@
 #include <QString>
 #include <QStringList>
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
 // Une entrée de la bibliothèque locale.
@@ -31,4 +31,4 @@ struct GameEntry {
     static GameEntry fromJson(const QJsonObject& json);
 };
 
-} // namespace nexus
+} // namespace windofy

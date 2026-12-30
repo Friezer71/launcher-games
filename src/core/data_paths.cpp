@@ -5,11 +5,15 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
-namespace nexus {
+namespace windofy {
 
 QString dataDirectory()
 {
-    const QString env = qEnvironmentVariable("NEXUS_LOCAL_DATA_DIR");
+    QString env = qEnvironmentVariable("WINDOFY_DATA_DIR");
+    if (env.isEmpty()) {
+        // Ancien nom (avant le renommage en Windofy) : compatibilité.
+        env = qEnvironmentVariable("NEXUS_LOCAL_DATA_DIR");
+    }
     if (!env.isEmpty()) {
         QDir().mkpath(env);
         return env;
@@ -39,4 +43,4 @@ QString settingsJsonPath()
     return QDir(dataDirectory()).filePath(QStringLiteral("settings.json"));
 }
 
-} // namespace nexus
+} // namespace windofy

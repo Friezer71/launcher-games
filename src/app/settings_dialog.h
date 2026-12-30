@@ -7,7 +7,7 @@
 #include <QLineEdit>
 #include <QString>
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
 // Paramètres système : dossiers locaux (défaut, secondaire, captures),
@@ -31,4 +31,4 @@ private:
     QCheckBox* recursiveCheck_ = nullptr;
 };
 
-} // namespace nexus
+} // namespace windofy

@@ -4,7 +4,7 @@
 #include <QJsonArray>
 #include <QUuid>
 
-namespace nexus {
+namespace windofy {
 
 bool GameEntry::isExecutableFound() const
 {
@@ -71,4 +71,4 @@ GameEntry GameEntry::fromJson(const QJsonObject& json)
     return g;
 }
 
-} // namespace nexus
+} // namespace windofy

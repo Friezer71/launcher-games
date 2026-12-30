@@ -1,4 +1,4 @@
-/* NEXUS LOCAL — thème sombre (coins arrondis, accents bleu/cyan) */
+/* Windofy — thème sombre (coins arrondis, accents bleu/cyan) */
 
 QWidget {
     background-color: #0a0f1c;

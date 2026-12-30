@@ -4,7 +4,7 @@
 #include <QStringList>
 #include <QVector>
 
-namespace nexus {
+namespace windofy {
 
 // Un exécutable découvert lors d'un scan de dossier.
 struct DiscoveredGame {
@@ -37,4 +37,4 @@ ScanOptions platformScanOptions(bool recursive = true);
 // Le résultat est trié par chemin.
 QVector<DiscoveredGame> scanFolder(const QString& rootPath, const ScanOptions& options);
 
-} // namespace nexus
+} // namespace windofy

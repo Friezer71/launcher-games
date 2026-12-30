@@ -3,7 +3,7 @@
 #include <QFileInfo>
 #include <QStorageInfo>
 
-namespace nexus {
+namespace windofy {
 
 LibraryStats computeStats(const QVector<GameEntry>& games, const QString& diskRootPath)
 {
@@ -30,4 +30,4 @@ LibraryStats computeStats(const QVector<GameEntry>& games, const QString& diskRo
     return stats;
 }
 
-} // namespace nexus
+} // namespace windofy

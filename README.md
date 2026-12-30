@@ -1,4 +1,4 @@
-# NEXUS LOCAL
+# Windofy
 
 **Gestionnaire de bibliothèque de jeux 100 % local** — centralisez et lancez les jeux
 déjà installés sur votre PC, sans serveur, sans boutique, sans compte.
@@ -55,7 +55,7 @@ launcher-games/
 ├── LICENSE
 ├── resources.qrc                # Ressources embarquées (feuille de style)
 ├── assets/
-│   └── style.qss                # Thème sombre NEXUS LOCAL
+│   └── style.qss                # Thème sombre Windofy
 ├── src/
 │   ├── core/                    # Logique métier, indépendante de l'UI (QtCore seul)
 │   │   ├── game_entry.h/.cpp        # Modèle d'un jeu + sérialisation JSON
@@ -91,7 +91,7 @@ Prérequis : CMake ≥ 3.16, Qt 6 (développé et testé avec Qt 6.12 ; toute ve
 sudo apt install build-essential cmake qt6-base-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-./build/nexus_local
+./build/windofy
 ```
 
 Fedora : `sudo dnf install gcc-c++ cmake qt6-qtbase-devel` puis les mêmes commandes.
@@ -105,13 +105,13 @@ Fedora : `sudo dnf install gcc-c++ cmake qt6-qtbase-devel` puis les mêmes comma
 ```bat
 cmake -S . -B build -DCMAKE_PREFIX_PATH="C:/Qt/6.12.1/msvc2022_64"
 cmake --build build --config Release
-build\Release\nexus_local.exe
+build\Release\windofy.exe
 ```
 
 Pour distribuer l'exécutable seul, déployez les DLL Qt à côté :
 
 ```bat
-"C:\Qt\6.12.1\msvc2022_64\bin\windeployqt.exe" build\Release\nexus_local.exe
+"C:\Qt\6.12.1\msvc2022_64\bin\windeployqt.exe" build\Release\windofy.exe
 ```
 
 ### macOS
@@ -121,15 +121,15 @@ brew install cmake qt@6
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6)"
 cmake --build build -j
-./build/nexus_local.app
+./build/windofy.app
 ```
 
 ### Tests
 
 ```bash
-cmake --build build --target nexus_core_tests
+cmake --build build --target windofy_core_tests
 ctest --test-dir build --output-on-failure
-# ou directement : ./build/nexus_core_tests
+# ou directement : ./build/windofy_core_tests
 ```
 
 Les tests couvrent le JSON (aller-retour, accents, guillemets, fichier corrompu),
@@ -185,13 +185,13 @@ re-décodées à chaque reconstruction de la grille.
 
 | OS | Emplacement par défaut |
 |---|---|
-| Windows | `%LOCALAPPDATA%\NexusLocal\NexusLocal\` |
-| Linux | `~/.local/share/NexusLocal/` |
-| macOS | `~/Library/Application Support/NexusLocal/` |
+| Windows | `%LOCALAPPDATA%\Windofy\Windofy\` |
+| Linux | `~/.local/share/Windofy/` |
+| macOS | `~/Library/Application Support/Windofy/` |
 
 **Mode portable** : si un fichier `games.json` existe à côté de l'exécutable,
 les données sont lues/écrites dans ce dossier (clé USB, dossier partagé…).
-La variable d'environnement `NEXUS_LOCAL_DATA_DIR` force un dossier précis.
+La variable d'environnement `WINDOFY_DATA_DIR` force un dossier précis.
 
 ### Format de `games.json`
 

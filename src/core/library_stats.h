@@ -4,7 +4,7 @@
 
 #include <QVector>
 
-namespace nexus {
+namespace windofy {
 
 struct LibraryStats {
     int gameCount = 0;
@@ -20,4 +20,4 @@ struct LibraryStats {
 // (ex: le dossier de données ou le dossier personnel).
 LibraryStats computeStats(const QVector<GameEntry>& games, const QString& diskRootPath);
 
-} // namespace nexus
+} // namespace windofy

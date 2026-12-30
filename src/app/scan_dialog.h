@@ -8,7 +8,7 @@
 
 class QLabel;
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
 // Résultats d'un scan de dossier : liste à cocher des exécutables découverts
@@ -30,4 +30,4 @@ private:
     QLabel* countLabel_ = nullptr;
 };
 
-} // namespace nexus
+} // namespace windofy

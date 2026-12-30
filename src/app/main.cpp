@@ -56,11 +56,11 @@ QString loadStyleSheet(QApplication& app)
 int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
-    app.setOrganizationName(QStringLiteral("NexusLocal"));
-    app.setApplicationName(QStringLiteral("NexusLocal"));
-    app.setApplicationDisplayName(QStringLiteral("NEXUS LOCAL"));
-#ifdef NEXUS_LOCAL_VERSION
-    app.setApplicationVersion(QStringLiteral(NEXUS_LOCAL_VERSION));
+    app.setOrganizationName(QStringLiteral("Windofy"));
+    app.setApplicationName(QStringLiteral("Windofy"));
+    app.setApplicationDisplayName(QStringLiteral("Windofy"));
+#ifdef WINDOFY_VERSION
+    app.setApplicationVersion(QStringLiteral(WINDOFY_VERSION));
 #endif
     app.setWindowIcon(makeAppIcon());
 
@@ -70,7 +70,7 @@ int main(int argc, char* argv[])
     }
     app.setStyleSheet(loadStyleSheet(app));
 
-    nexus::LauncherWindow window(nexus::gamesJsonPath(), nexus::settingsJsonPath());
+    windofy::LauncherWindow window(windofy::gamesJsonPath(), windofy::settingsJsonPath());
     window.show();
     return app.exec();
 }

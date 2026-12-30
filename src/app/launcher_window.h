@@ -22,10 +22,10 @@
 class QProgressBar;
 class QScrollArea;
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
-// Fenêtre principale de NEXUS LOCAL — 4 zones :
+// Fenêtre principale de Windofy — 4 zones :
 //   1. barre latérale gauche (logo, navigation, statistiques locales)
 //   2. barre supérieure (recherche, ajout, scan, paramètres)
 //   3. zone centrale (hero du jeu sélectionné + grille de cartes)
@@ -157,4 +157,4 @@ private:
     QTimer uiTimer_;
 };
 
-} // namespace nexus
+} // namespace windofy

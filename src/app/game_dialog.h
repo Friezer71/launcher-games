@@ -9,7 +9,7 @@
 class QCheckBox;
 class QPushButton;
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
 // Dialogue d'ajout / d'édition d'un jeu.
@@ -49,4 +49,4 @@ private:
     QCheckBox* favoriteCheck_ = nullptr;
 };
 
-} // namespace nexus
+} // namespace windofy

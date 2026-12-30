@@ -14,7 +14,7 @@
 #    include <sys/types.h>
 #endif
 
-namespace nexus {
+namespace windofy {
 
 bool isPidAlive(qint64 pid)
 {
@@ -140,4 +140,4 @@ void ProcessLauncher::poll()
     }
 }
 
-} // namespace nexus
+} // namespace windofy

@@ -9,7 +9,7 @@
 
 #include <functional>
 
-namespace nexus {
+namespace windofy {
 
 // Vérifie si un processus suivi par son PID est encore vivant
 // (Windows : OpenProcess, POSIX : kill(pid, 0)). Retourne false si pid <= 0.
@@ -63,4 +63,4 @@ private:
     int pollIntervalMs_ = 1000;
 };
 
-} // namespace nexus
+} // namespace windofy

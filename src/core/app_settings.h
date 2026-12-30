@@ -2,7 +2,7 @@
 
 #include <QString>
 
-namespace nexus {
+namespace windofy {
 
 // ---------------------------------------------------------------------------
 // Réglages globaux de l'application, stockés dans settings.json à côté
@@ -22,4 +22,4 @@ struct AppSettings {
     bool save(const QString& filePath, QString* errorMessage = nullptr) const;
 };
 
-} // namespace nexus
+} // namespace windofy
